@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   ╔══════════════════════════════════════════════════════════════╗
-  ║  VERSIÓ 209 · 18-11-2026                                     ║
+  ║  VERSIÓ 210 · 30-11-2026                                     ║
   ╚══════════════════════════════════════════════════════════════╝
   Aquest és el fitxer viu de l'app: sempre conté els últims canvis.
   El número de dalt s'apuja UNA unitat per cada tanda de canvis, i és el
@@ -1700,6 +1700,91 @@
   }
   /* Es talla a 6 per àpat: amb més, la pastilla es fa alta i perds la setmana */
   .tira-mes { font-size: 0.68rem; color: var(--text-muted); margin-left: 2px; white-space: nowrap; }
+
+  /* ── La setmana al mòbil: la graella de fotos (v210) ──
+     Les rodones de 23 px deien que hi havia plats, però no quins: la foto no
+     ajudava a veure la setmana. Ara cada dia plegat és una línia amb el nom i
+     la data i, a sota, dues caselles de foto, el dinar i el sopar. Sense
+     pastilla al voltant: les fotos ja fan d'objecte. La pastilla torna en obrir
+     el dia, que es continua obrint i plegant com abans.
+     Proposta A del mockup Mockups/mockup-menus-setmana-mobil-2.html; la B
+     (la mateixa graella dins la pastilla, el nom a sota) es guarda per si de cas.
+     A l'ordinador no canvia res. Decisió de la Judy, 30-11-2026. */
+  .dia-graella { margin-bottom: 1rem; }
+  .dia-graella-cap {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 0.2rem 2px; margin-bottom: 0.45rem; cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .dia-data { font-weight: 400; color: var(--text-muted); margin-left: 5px; }
+  .dia-graella.buida .dia-nom { color: var(--text-muted); }
+  .dia-compte {
+    display: flex; align-items: center; gap: 8px; flex-shrink: 0;
+    font-size: 0.7rem; color: var(--text-muted);
+  }
+  .dia-compte i { font-size: 16px; }
+  .dia-card.obert .dia-compte i { color: var(--text-muted); }
+  /* El dia obert, al mòbil, deixa el mateix aire que un de plegat */
+  .dia-card.obert.al-mobil { margin-bottom: 1rem; }
+  .graella-par { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  /* La casella d'un àpat. Un plat, una foto; dos, la foto partida; tres o més,
+     un mosaic amb el primer gran. És un botó: porta a la fitxa d'àpat. */
+  .casella {
+    position: relative; height: 80px; border-radius: 12px; overflow: hidden;
+    background: #16303a; display: grid; gap: 2px; border: none; padding: 0;
+    cursor: pointer; font-family: 'Poppins', sans-serif; text-align: left;
+    -webkit-tap-highlight-color: transparent; transition: opacity 0.15s;
+  }
+  .casella:active { opacity: 0.8; }
+  .casella.n2 { grid-template-columns: 1fr 1fr; }
+  .casella.n3 { grid-template-columns: 1.5fr 1fr; grid-template-rows: 1fr 1fr; }
+  .casella.n3 > .casella-peca:first-child { grid-row: span 2; }
+  .casella-peca {
+    width: 100%; height: 100%; min-height: 0; object-fit: cover;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .casella-peca.mini-lletra { font-size: 1.6rem; }
+  .casella.n3 > .casella-peca.mini-lletra:not(:first-child) { font-size: 1rem; }
+  /* «Dinar» i «Sopar» van a cada casella: no hi ha capçalera de columnes */
+  .casella-etiq {
+    position: absolute; top: 6px; left: 6px;
+    font-size: 0.58rem; letter-spacing: 0.08em; text-transform: uppercase;
+    color: #F6F5AE; background: rgba(11,32,39,0.72);
+    -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+    border-radius: 20px; padding: 1px 7px;
+  }
+  .casella-mes {
+    position: absolute; top: 6px; right: 6px;
+    font-size: 0.62rem; font-weight: 500; color: #F6F5AE;
+    background: rgba(11,32,39,0.72);
+    -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+    border-radius: 20px; padding: 1px 7px;
+  }
+  /* El nom del primer plat, sobre la foto, amb un degradat perquè es llegeixi */
+  .casella-nom {
+    position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 9px 6px;
+    background: linear-gradient(to bottom, rgba(11,32,39,0), rgba(11,32,39,0.92));
+    font-size: 0.7rem; font-weight: 400; color: #F6F5AE;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .casella-nom.esborrada { font-style: italic; color: var(--text-muted); }
+  /* L'àpat sense plats: una casella de punts que porta a «Afegir plat» */
+  .casella.buida {
+    background: none; border: 1.5px dashed #244b5b;
+    display: flex; align-items: center; justify-content: center; color: #4d6b78;
+  }
+  .casella.buida i { font-size: 18px; }
+  .casella.buida .casella-etiq { background: none; color: #4d6b78; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  /* El dia sense cap plat: una sola línia, perquè no ocupi com un de ple */
+  .dia-graella-buit {
+    display: flex; align-items: center; justify-content: space-between; width: 100%;
+    background: none; border: 1.5px dashed #244b5b; border-radius: 12px;
+    padding: 0.65rem 0.9rem; cursor: pointer;
+    font-family: 'Poppins', sans-serif; font-size: 0.78rem; color: var(--text-muted);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .dia-graella-buit span:last-child { color: #8fd4a8; display: flex; align-items: center; gap: 4px; }
+  .dia-graella-buit i { font-size: 15px; }
 
   /* Capçalera de l'àpat: és la porta cap a la fitxa */
   .apat-head {
@@ -10610,7 +10695,8 @@ function minisTallades(plats, max) {
        + (resta > 0 ? `<span class="tira-mes">+${resta}</span>` : '');
 }
 
-// La tira d'un àpat al dia plegat. Es talla a 6 i la resta es compta. Sis és el
+// La tira d'un àpat al dia plegat, a l'ordinador (al mòbil, des de la v210, hi
+// ha la graella de fotos: casellaApat). Es talla a 6 i la resta es compta. Sis és el
 // que cap en una sola fila en un mòbil estret; si no hi cabessin, el `flex-wrap`
 // les baixaria i la pastilla creixeria, que és justament el que no volem.
 const MINIS_PER_APAT = 6;
@@ -10623,6 +10709,44 @@ function tiraMinis(etiqueta, plats) {
       <span class="apat-etiq">${etiqueta}</span>
       ${minisTallades(plats, MINIS_PER_APAT)}
     </div>`;
+}
+
+// ── La setmana al mòbil: la graella de fotos (v210) ──
+// La capçalera del dia amb la data: «Dilluns 30». El punt d'avui, com sempre.
+function capsaleraMobil(dia, nomDia) {
+  const data = sumarDies(setmanaActual, DIES_SETMANA.indexOf(dia));
+  return `<span class="dia-nom-fila">
+      ${esAvui(dia) ? '<span class="avui-punt" aria-hidden="true"></span>' : ''}
+      <span class="dia-nom">${nomDia}<span class="dia-data">${data.getDate()}</span></span>
+    </span>`;
+}
+// «3 plats», «1 plat», i res si el dia és buit (ja ho diu «Sense plats»)
+function compteDePlats(n) {
+  return !n ? '' : n === 1 ? '1 plat' : n + ' plats';
+}
+// La casella d'un àpat: fins a tres fotos, el nom del primer plat i, si n'hi ha
+// més de tres, quants no s'hi veuen. Porta a la fitxa d'àpat; si és buida, directament a «Afegir plat».
+function casellaApat(dia, apat, plats) {
+  const etiqueta = apat === 'dinar' ? 'Dinar' : 'Sopar';
+  const etiq     = `<span class="casella-etiq">${etiqueta}</span>`;
+  if (!plats.length) {
+    return `<button class="casella buida" onclick="obrirCercadorPlat('${dia}','${apat}')"
+                    aria-label="${etiqueta} de ${dia}: afegir plat">
+        ${etiq}<i class="ti ti-plus" aria-hidden="true"></i>
+      </button>`;
+  }
+  const primer = plats[0];
+  const fora   = receptaEsborrada(primer);
+  const n      = Math.min(plats.length, 3);
+  const peces  = plats.slice(0, 3).map(p => miniPlat(p, 'casella-peca')).join('');
+  // El «+N» compta només els plats que no hi caben (de la quarta foto enllà).
+  // Abans comptava tots els de després del primer i semblava que en faltessin.
+  const mes    = plats.length > 3 ? `<span class="casella-mes">+${plats.length - 3}</span>` : '';
+  return `<button class="casella n${n}" onclick="obrirApat('${dia}','${apat}')"
+                  aria-label="${etiqueta} de ${dia}: ${escHTML(plats.map(nomDePlat).join(', '))}">
+      ${peces}${etiq}${mes}
+      <span class="casella-nom${fora ? ' esborrada' : ''}">${escHTML(nomDePlat(primer))}</span>
+    </button>`;
 }
 
 // Avui només es marca si la setmana que estàs mirant és aquesta: si no, el punt
@@ -10744,32 +10868,35 @@ function pintarDia(dia) {
     </div>`;
   }
 
-  // Plegat: una tira de miniatures per àpat. Els noms dels plats no hi caben i
-  // tampoc són el que necessites d'un cop d'ull setmanal: el que vols saber és
-  // si el dia està pensat i quant hi ha. Els noms tornen en obrir el dia.
+  // Al mòbil, la capçalera porta també la data i quants plats hi ha (v210)
+  const capMobil = capsaleraMobil(dia, nomDia);
+
+  // Plegat: la graella de fotos, el dinar i el sopar l'un al costat de l'altre.
+  // La línia de dalt obre el dia; cada casella, la seva fitxa d'àpat.
   if (diaObert !== dia) {
-    const resum = buit
-      ? '<div class="dia-resum"><span class="dia-buit">Sense plats</span></div>'
-      : `<div class="dia-resum tires">${
-          [['Dinar', dinar], ['Sopar', sopar]]
-            .filter(([, plats]) => plats.length)
-            .map(([etiqueta, plats]) => tiraMinis(etiqueta, plats))
-            .join('')
-        }</div>`;
-    return `<div class="dia-card${buit ? ' buida' : ''}" id="dia-${dia}">
-      <div class="dia-head" onclick="obrirDia('${dia}')">
-        ${capsalera}
-        <i class="ti ti-chevron-down" aria-hidden="true"></i>
+    const cos = buit
+      ? `<button class="dia-graella-buit" onclick="obrirDia('${dia}')">
+           <span>Sense plats</span>
+           <span><i class="ti ti-plus" aria-hidden="true"></i> Afegir</span>
+         </button>`
+      : `<div class="graella-par">
+           ${casellaApat(dia, 'dinar', dinar)}
+           ${casellaApat(dia, 'sopar', sopar)}
+         </div>`;
+    return `<div class="dia-graella${buit ? ' buida' : ''}" id="dia-${dia}">
+      <div class="dia-graella-cap" onclick="obrirDia('${dia}')">
+        ${capMobil}
+        <span class="dia-compte">${compteDePlats(dinar.length + sopar.length)}<i class="ti ti-chevron-down" aria-hidden="true"></i></span>
       </div>
-      ${resum}
+      ${cos}
     </div>`;
   }
 
   // Desplegat: els dos àpats, amb la seva porta cap a la fitxa
-  return `<div class="dia-card obert" id="dia-${dia}">
+  return `<div class="dia-card obert al-mobil" id="dia-${dia}">
     <div class="dia-head" onclick="obrirDia(null)">
-      ${capsalera}
-      <i class="ti ti-chevron-up" aria-hidden="true"></i>
+      ${capMobil}
+      <span class="dia-compte">${compteDePlats(dinar.length + sopar.length)}<i class="ti ti-chevron-up" aria-hidden="true"></i></span>
     </div>
     <div class="dia-cos">
       ${blocApat(dia, 'dinar', dinar)}
