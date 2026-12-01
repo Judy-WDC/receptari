@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   ╔══════════════════════════════════════════════════════════════╗
-  ║  VERSIÓ 210 · 30-11-2026                                     ║
+  ║  VERSIÓ 211 · 01-12-2026                                     ║
   ╚══════════════════════════════════════════════════════════════╝
   Aquest és el fitxer viu de l'app: sempre conté els últims canvis.
   El número de dalt s'apuja UNA unitat per cada tanda de canvis, i és el
@@ -11514,6 +11514,7 @@ let compraPlats       = [];     // els plats del menú dels dies de la llista
 let compraCarregant   = false;
 let compraTriaOberta  = false;
 let compraLiniaOberta = null;   // id de la línia desplegada
+let compraGrups = new Map();    // id de la línia en pantalla → els elements que hi ha (v211)
 
 // ── Dates ──
 function avuiData() {
@@ -11766,10 +11767,13 @@ function unitatEnPlural(u, q) {
   if (!u || COMPRA_FAMILIES[u] || !(q > 1)) return u;
   return u.endsWith('a') ? u.slice(0, -1) + 'es' : u + 's';
 }
+// A la llista, «10 i 1/2 cullerades», no «10 + 1/2»: el «+» de formatQuantity
+// és per a les receptes, que tornen al parser quan les edites (v211, decisió de
+// la Judy, 01-12-2026). llegirQuantitatCompra entén les dues formes.
 function quantitatAmbUnitat(q, u) {
   if (q === null || q === undefined) return '';
   const n = Number(q);
-  return formatQuantity(n, u) + (u ? ' ' + unitatEnPlural(u, n) : '');
+  return formatQuantity(n, u).replace(' + ', ' i ') + (u ? ' ' + unitatEnPlural(u, n) : '');
 }
 function quantitatCompraText(it) { return quantitatAmbUnitat(it.quantitat, it.unitat); }
 
@@ -11791,10 +11795,14 @@ function pintarCompra() {
   }
 
   const visibles = compraItems.filter(it => !it.tret);
+  // En pantalla, un ingredient és una línia encara que les mesures no se sumin
+  // («llimona · 3 i 3 cullerades»). Per dins es continuen desant per separat.
+  const linies   = agruparCompra(visibles);
+  compraGrups    = new Map(linies.map(l => [l.id, l.parts]));
   const ordre    = (a, b) => a.nom.localeCompare(b.nom, 'ca');
-  const ambQ     = visibles.filter(it => it.quantitat !== null && it.quantitat !== undefined).sort(ordre);
-  const senseQ   = visibles.filter(it => it.quantitat === null || it.quantitat === undefined).sort(ordre);
-  const fets     = visibles.filter(it => it.fet).length;
+  const ambQ     = linies.filter(l => l.ambQuantitat).sort(ordre);
+  const senseQ   = linies.filter(l => !l.ambQuantitat).sort(ordre);
+  const fets     = linies.filter(l => l.fet).length;
   const nPlats   = compraPlats.length;
   const plural   = (n, un, molts) => n === 1 ? un : molts;
 
@@ -11835,10 +11843,10 @@ function pintarCompra() {
   } else {
     html += `
       <div class="compra-progres">
-        <span class="compra-progres-num">${fets} de ${visibles.length}</span>
+        <span class="compra-progres-num">${fets} de ${linies.length}</span>
         <button class="ck-reinicia" onclick="desmarcarTotCompra()">Desmarca-ho tot</button>
       </div>
-      <div class="ck-bar-track"><div class="ck-bar" style="width:${visibles.length ? Math.round(fets / visibles.length * 100) : 0}%"></div></div>
+      <div class="ck-bar-track"><div class="ck-bar" style="width:${linies.length ? Math.round(fets / linies.length * 100) : 0}%"></div></div>
       <div class="compra-linies">
         ${ambQ.map(liniaCompraHTML).join('')}
         ${senseQ.length ? '<div class="compra-seccio">Sense quantitat</div>' + senseQ.map(liniaCompraHTML).join('') : ''}
@@ -11906,36 +11914,73 @@ function triaCompraHTML() {
     </div>`;
 }
 
-function liniaCompraHTML(it) {
-  const oberta = compraLiniaOberta === it.id;
-  const quant  = quantitatCompraText(it);
+// ── Un ingredient, una línia (v211) ──
+// La llista només suma mesures de la mateixa família (pes amb pes, volum amb
+// volum), i «3 llimones» i «3 cullerades de suc» feien dues línies amb el mateix
+// nom. Ara es mostren en una: «llimona · 3 i 3 cullerades». Només en pantalla:
+// per dins són elements separats, amb la seva quantitat, i la fusió de
+// regenerarCompra() no canvia. Les que has escrit a mà no s'ajunten: són teves.
+// Decisió de la Judy, 01-12-2026.
+function agruparCompra(items) {
+  const perClau = new Map(), soles = [];
+  for (const it of items) {
+    if (it.manual) { soles.push([it]); continue; }
+    if (!perClau.has(it.clau)) perClau.set(it.clau, []);
+    perClau.get(it.clau).push(it);
+  }
+  // Les unitats sense mesura primer: «3 i 3 cullerades», no «3 cullerades i 3»
+  const perUnitat = (a, b) => (a.unitat || '').localeCompare(b.unitat || '', 'ca');
+  const teQ = it => it.quantitat !== null && it.quantitat !== undefined;
+  return [...perClau.values(), ...soles].map(parts => {
+    parts.sort(perUnitat);
+    return {
+      id: parts[0].id, parts, nom: parts[0].nom,
+      fet: parts.every(p => p.fet), nou: parts.some(p => p.nou),
+      ambQuantitat: parts.some(teQ),
+    };
+  });
+}
+// «3», «3 i 3 cullerades», «3, 2 cullerades i 1 got»
+function quantitatLiniaText(l) {
+  const t = l.parts.map(quantitatCompraText).filter(Boolean);
+  if (t.length < 2) return t[0] || '';
+  return t.slice(0, -1).join(', ') + ' i ' + t[t.length - 1];
+}
+
+function liniaCompraHTML(l) {
+  const oberta = compraLiniaOberta === l.id;
+  const quant  = quantitatLiniaText(l);
   return `
-    <div class="compra-linia${it.fet ? ' fet' : ''}${oberta ? ' oberta' : ''}">
-      <div class="compra-linia-cap" onclick="marcarItemCompra('${it.id}')">
+    <div class="compra-linia${l.fet ? ' fet' : ''}${oberta ? ' oberta' : ''}">
+      <div class="compra-linia-cap" onclick="marcarLiniaCompra('${l.id}')">
         <span class="ck-circle">${COMPRA_CK_SVG}</span>
-        <span class="compra-nom">${escHTML(it.nom)}${it.nou ? '<span class="compra-nou">nou</span>' : ''}</span>
-        <span class="compra-dreta" onclick="event.stopPropagation(); obrirLiniaCompra('${it.id}')">
+        <span class="compra-nom">${escHTML(l.nom)}${l.nou ? '<span class="compra-nou">nou</span>' : ''}</span>
+        <span class="compra-dreta" onclick="event.stopPropagation(); obrirLiniaCompra('${l.id}')">
           ${quant ? `<span class="compra-quant">${escHTML(quant)}</span>` : ''}
           <i class="ti ti-chevron-down" aria-hidden="true"></i>
         </span>
       </div>
-      ${oberta ? detallLiniaCompraHTML(it) : ''}
+      ${oberta ? detallLiniaCompraHTML(l) : ''}
     </div>`;
 }
 
-// La línia oberta: d'on surt (plat, racions i quantitat de cadascun) i les accions
-function detallLiniaCompraHTML(it) {
-  const origen = (it.origen || []).map(o => {
+// La línia oberta: d'on surt (plat, racions i quantitat de cadascun) i les accions.
+// Amb més d'una mesura, un «Canvia» per a cadascuna: si no, no se sabria quina.
+function detallLiniaCompraHTML(l) {
+  const origen = l.parts.flatMap(it => it.origen || []).map(o => {
     const q = o.q === null ? '' : ' · ' + quantitatAmbUnitat(o.q, o.u);
     return `<b>${escHTML(o.nom)}</b>${o.racions ? ' · ' + o.racions + ' rac.' : ''}${q}`;
   });
-  if (it.manual) origen.unshift('Afegit a mà');
-  else if (it.editat) origen.unshift('Quantitat canviada a mà');
+  if (l.parts.some(it => it.manual)) origen.unshift('Afegit a mà');
+  else if (l.parts.some(it => it.editat)) origen.unshift('Quantitat canviada a mà');
+  const canvis = l.parts.length === 1
+    ? `<button onclick="canviarQuantitatCompra('${l.parts[0].id}')"><i class="ti ti-pencil" aria-hidden="true"></i> Canvia la quantitat</button>`
+    : l.parts.map(it => `<button onclick="canviarQuantitatCompra('${it.id}')"><i class="ti ti-pencil" aria-hidden="true"></i> Canvia ${escHTML(quantitatCompraText(it) || 'sense quantitat')}</button>`).join('');
   return `
     <div class="compra-origen">${origen.join('<br>')}</div>
     <div class="compra-accions">
-      <button onclick="canviarQuantitatCompra('${it.id}')"><i class="ti ti-pencil" aria-hidden="true"></i> Canvia la quantitat</button>
-      <button onclick="treureItemCompra('${it.id}')"><i class="ti ti-x" aria-hidden="true"></i> Treu-la</button>
+      ${canvis}
+      <button onclick="treureLiniaCompra('${l.id}')"><i class="ti ti-x" aria-hidden="true"></i> Treu-la</button>
     </div>`;
 }
 
@@ -11943,12 +11988,14 @@ function detallLiniaCompraHTML(it) {
 function obrirTriaCompra() { compraTriaOberta = !compraTriaOberta; pintarCompra(); }
 function obrirLiniaCompra(id) { compraLiniaOberta = compraLiniaOberta === id ? null : id; pintarCompra(); }
 
-async function marcarItemCompra(id) {
-  const it = compraItems.find(x => x.id === id);
-  if (!it) return;
-  it.fet = !it.fet;
+// Marcar una línia les marca totes: «llimona · 3 i 3 cullerades» és una compra
+async function marcarLiniaCompra(id) {
+  const parts = compraGrups.get(id);
+  if (!parts) return;
+  const fet = !parts.every(it => it.fet);
+  parts.forEach(it => { it.fet = fet; });
   pintarCompra();
-  await dbActualitzarItemCompra(id, { fet: it.fet });
+  for (const it of parts) await dbActualitzarItemCompra(it.id, { fet });
 }
 async function desmarcarTotCompra() {
   if (!compraItems.some(it => it.fet)) return;
@@ -11996,7 +12043,8 @@ async function demanarDiesCompra() {
 
 // «600 g», «1,5 kg», «3», o res (sense quantitat). Torna null si no s'entén.
 function llegirQuantitatCompra(text) {
-  const t = String(text || '').trim();
+  // «10 i 1/2» és com la llista ensenya la xifra; per llegir-la, és «10 + 1/2»
+  const t = String(text || '').trim().replace(/^(\d+)\s+i\s+(\d+\s*\/\s*\d+)/, '$1 + $2');
   if (!t) return { quantitat: null, unitat: '' };
   const m = t.match(/^(\d+(?:\s+|\s*\+\s*)\d+\s*\/\s*\d+|\d+\s*\/\s*\d+|\d+[.,]\d+|\d+)\s*(.*)$/);
   if (!m) return null;
@@ -12020,21 +12068,19 @@ async function canviarQuantitatCompra(id) {
   pintarCompra();
   await dbActualitzarItemCompra(id, { quantitat: it.quantitat, unitat: it.unitat, editat: true });
 }
-// Treure una línia: si l'has escrita tu, se'n va del tot; si ve del menú, es
-// queda amagada perquè la fusió no la torni a posar
-async function treureItemCompra(id) {
-  const it = compraItems.find(x => x.id === id);
-  if (!it) return;
+// Treure una línia, amb totes les seves mesures: si l'has escrita tu, se'n va
+// del tot; si ve del menú, es queda amagada perquè la fusió no la torni a posar
+async function treureLiniaCompra(id) {
+  const parts = compraGrups.get(id);
+  if (!parts) return;
   compraLiniaOberta = null;
-  if (it.manual) {
-    compraItems = compraItems.filter(x => x.id !== id);
-    pintarCompra();
-    await dbEsborrarItemsCompra([id]);
-  } else {
-    it.tret = true;
-    pintarCompra();
-    await dbActualitzarItemCompra(id, { tret: true });
-  }
+  const aMa  = parts.filter(it => it.manual).map(it => it.id);
+  const delMenu = parts.filter(it => !it.manual);
+  compraItems = compraItems.filter(it => !aMa.includes(it.id));
+  delMenu.forEach(it => { it.tret = true; });
+  pintarCompra();
+  if (aMa.length) await dbEsborrarItemsCompra(aMa);
+  for (const it of delMenu) await dbActualitzarItemCompra(it.id, { tret: true });
 }
 async function afegirItemCompra() {
   const resposta = await demanarText({
