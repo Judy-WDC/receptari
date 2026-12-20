@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   ╔══════════════════════════════════════════════════════════════╗
-  ║  VERSIÓ 211 · 01-12-2026                                     ║
+  ║  VERSIÓ 212 · 20-12-2026                                     ║
   ╚══════════════════════════════════════════════════════════════╝
   Aquest és el fitxer viu de l'app: sempre conté els últims canvis.
   El número de dalt s'apuja UNA unitat per cada tanda de canvis, i és el
@@ -1663,9 +1663,6 @@
      la pastilla nova. Aquest és l'últim graó de l'escala, i per això la pastilla
      de base no el pot ocupar. */
   .dia-card.obert { background: #1d3b46; border-color: rgba(245,247,73,0.25); }
-  /* Dia sense plats: no té menys fons, té menys tinta */
-  .dia-card.buida .dia-nom { color: var(--text-muted); }
-  .dia-card.buida .dia-head i { color: #4d6b78; }
   .dia-head {
     display: flex; align-items: center; justify-content: space-between;
     padding: 0.8rem 1rem; cursor: pointer;
@@ -1680,25 +1677,16 @@
     width: 6px; height: 6px; border-radius: 50%; background: var(--accent);
     margin-right: 8px; flex-shrink: 0;
   }
-  .dia-resum { font-size: 0.78rem; color: var(--text-dim); padding: 0 1rem 0.85rem; line-height: 1.6; }
-  .dia-resum .apat-etiq { color: var(--text-muted); margin-right: 7px; }
-  .dia-buit { color: var(--text-muted); }
   .dia-cos { padding: 0 0.75rem 0.6rem; }
 
-  /* La tira del dia plegat: una fila per àpat, rodones de 23 px.
+  /* Les rodones de 23 px del full de catorze caselles («Enviar als menús»).
      Rodona i no quadrada a posta: aquí la miniatura és un senyal per al cop
      d'ull, no una imatge per mirar. */
-  .dia-resum.tires { display: flex; flex-direction: column; gap: 8px; }
-  .resum-tira { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-  /* «Dinar» i «Sopar» ocupen el mateix, perquè les rodones de les dues files
-     comencin al mateix lloc */
-  .resum-tira .apat-etiq { margin-right: 1px; min-width: 38px; }
   .tira-mini {
     width: 23px; height: 23px; border-radius: 50%; flex-shrink: 0;
     object-fit: cover; background: var(--surface2);
     display: flex; align-items: center; justify-content: center; overflow: hidden;
   }
-  /* Es talla a 6 per àpat: amb més, la pastilla es fa alta i perds la setmana */
   .tira-mes { font-size: 0.68rem; color: var(--text-muted); margin-left: 2px; white-space: nowrap; }
 
   /* ── La setmana al mòbil: la graella de fotos (v210) ──
@@ -1709,7 +1697,8 @@
      el dia, que es continua obrint i plegant com abans.
      Proposta A del mockup Mockups/mockup-menus-setmana-mobil-2.html; la B
      (la mateixa graella dins la pastilla, el nom a sota) es guarda per si de cas.
-     A l'ordinador no canvia res. Decisió de la Judy, 30-11-2026. */
+     Decisió de la Judy, 30-11-2026. L'ordinador té la seva, amb aquestes
+     mateixes caselles: la taula de la setmana (v212), més avall. */
   .dia-graella { margin-bottom: 1rem; }
   .dia-graella-cap {
     display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -2142,18 +2131,70 @@
   }
 
   /* ── Menús a l'ordinador: la setmana a l'esquerra, el dia obert a la dreta ──
-     Els dies es queden sempre plegats (330 px) i el que toques s'il·lumina;
-     a la dreta hi va la fitxa d'àpat sencera, dinar i sopar, amb les mateixes
-     targetes i els − / + de racions. L'«Obrir» deixa de fer falta: el dia obert
-     i la fitxa d'àpat es fonen en una sola pantalla. Al mòbil no canvia res.
-     Decisió de la Judy, 17-09-2026 (proposta D del segon mockup). */
+     El dia que toques s'il·lumina i a la dreta hi va la fitxa d'àpat sencera,
+     dinar i sopar, amb les mateixes targetes i els − / + de racions. L'«Obrir»
+     deixa de fer falta: el dia obert i la fitxa d'àpat es fonen en una sola
+     pantalla (17-09-2026, proposta D del segon mockup).
+     Des de la v212, la setmana ocupa 2/3 i el dia obert 1/3, i la setmana és
+     una taula: els dies a l'esquerra, i el dinar i el sopar amb les caselles de
+     foto del mòbil, més grans. Decisió de la Judy, 20-12-2026 (proposta 2 de
+     Mockups/mockup-menus-ordinador-3.html). Al mòbil no canvia res. */
   #menus-dia-obert { display: none; }
   @media (min-width: 900px) {
     #plan-menus { max-width: 1200px; margin: 0 auto; }
-    .menus-cos { display: grid; grid-template-columns: 330px 1fr; gap: 1.5rem; align-items: start; }
-    #menus-dia-obert { display: block; }
-    /* La fletxa del dia il·luminat apunta cap a la dreta, on és el dia */
-    #menus-dies .dia-card.obert .dia-head i { color: var(--accent); }
+    .menus-cos { display: grid; grid-template-columns: minmax(0, 2fr) minmax(320px, 1fr); gap: 1.5rem; align-items: start; margin-top: 1rem; }
+    /* El dia obert acompanya mentre es baixa per la setmana: si no, en tocar
+       diumenge s'obriria a dalt de tot, fora de la vista. Si no hi cap, té el
+       seu propi desplaçament. Els 140 px són l'espai de sota de .panell: amb
+       menys, en una setmana curta el títol del dia fugiria per dalt. */
+    #menus-dia-obert {
+      --dalt: 1rem;
+      display: block; position: sticky; top: var(--dalt);
+      max-height: calc(100vh - 140px - var(--dalt)); overflow-y: auto;
+      border-radius: 14px; scrollbar-width: thin; scrollbar-color: #2c5566 transparent;
+    }
+    /* En mode visita hi ha la franja enganxada a dalt: el dia va a sota */
+    .franja-visita ~ #panell-planificacio #menus-dia-obert { --dalt: 4rem; }
+
+    /* La taula: una fila per dia, i «Dinar» i «Sopar» un sol cop a dalt */
+    .taula-cap, .taula-dia { display: grid; grid-template-columns: 92px minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+    .taula-cap { padding: 0 7.5px 0.4rem; text-align: center; }
+    .taula-dia {
+      border: 1.5px solid transparent; border-radius: 16px; padding: 6px; margin-bottom: 2px;
+      cursor: pointer; transition: background 0.15s, border-color 0.15s;
+    }
+    .taula-dia:hover { background: rgba(29,59,70,0.45); }
+    .taula-dia.obert { background: #1d3b46; border-color: rgba(245,247,73,0.25); }
+    .taula-data {
+      display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
+      background: none; border: none; border-radius: 10px; padding: 0 0 0 8px; cursor: pointer;
+      font-family: 'Poppins', sans-serif; text-align: left;
+    }
+    .taula-data:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+    .taula-num { font-family: 'Syne', sans-serif; font-size: 1.7rem; line-height: 1.1; color: var(--text); }
+    .taula-data .dia-nom { font-size: 0.8rem; }
+    .taula-dia.buida .taula-num { font-size: 1.2rem; color: var(--text-muted); }
+    .taula-dia.buida .dia-nom { color: var(--text-muted); }
+    .taula-dia.obert .taula-num, .taula-dia.obert .dia-nom { color: var(--accent); }
+    .taula-dia.obert .dia-nom { font-weight: 500; }
+    .taula-dia .dia-graella-buit { grid-column: 2 / -1; }
+    .taula-dia .casella { height: 112px; }
+    .taula-dia .casella.buida { width: 100%; }
+    .taula-dia .casella.buida:hover { border-color: #8fd4a8; color: #8fd4a8; }
+    /* Aquí hi ha prou lloc perquè cada foto porti el nom del seu plat */
+    .casella-tros { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+    .casella.n3 > .casella-tros:first-child { grid-row: span 2; }
+    .casella-tros > .casella-peca { position: absolute; inset: 0; }
+    .casella-tros > .casella-peca.mini-lletra { font-size: 2rem; padding-bottom: 12px; }
+    .casella-tros > .casella-nom { padding: 24px 10px 7px; font-size: 0.78rem; }
+    .casella.n3 > .casella-tros:not(:first-child) > .casella-peca.mini-lletra { font-size: 1.2rem; }
+    .casella.n3 > .casella-tros:not(:first-child) > .casella-nom { padding: 16px 8px 4px; font-size: 0.7rem; }
+
+    /* La columna és estreta: el nom fa dues línies abans de tallar-se */
+    .dia-obert-caixa .plat-card .plat-nom {
+      white-space: normal; line-height: 1.35;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+    }
     .dia-obert-caixa {
       background: #1d3b46; border: 1.5px solid rgba(245,247,73,0.25);
       border-radius: 14px; padding: 1.1rem 1.1rem 1rem;
@@ -2417,6 +2458,24 @@
     font-size: 13px; text-decoration: underline; margin-top: 14px; font-family: inherit;
   }
   .auth-secundari:hover { color: var(--accent); }
+  /* ── Mode visita (v212): la porta de la pantalla d'entrada ──
+     A sota de tot, amb la vora fosca dels botons de l'app i no en groc, perquè
+     «Entrar» continuï sent el principal. El separa del registre una ratlla fina,
+     sense text («o bé» no: decisió de la Judy, 18-11-2026). */
+  .auth-separador { height: 1px; background: var(--border-dim); margin: 18px 0 16px; }
+  .auth-visita {
+    width: 100%; padding: 12px; border-radius: 10px; cursor: pointer;
+    border: 1.5px solid var(--border-dim); background: var(--bg); color: var(--text);
+    font-family: 'Bricolage Grotesque', sans-serif; font-size: 15px; font-weight: 500;
+  }
+  .auth-visita:hover { border-color: var(--border); }
+  /* La franja de la visita: la peça de .rebuda-marca, enganxada a dalt a totes
+     les pantalles. El fons és el mateix groc suau, però opac (#1e312a és el
+     rgba(245,247,73,0.08) sobre --bg): si fos transparent, en fer scroll s'hi
+     veuria el contingut per sota. Sense «Sortir»: es tanca l'app (18-11-2026). */
+  .franja-visita { position: sticky; top: 0; z-index: 95; background: #1e312a; }
+  /* L'engranatge del compte, amagat: a la visita no li serveix (18-11-2026) */
+  body.mode-visita .btn-config-url { display: none; }
   .auth-missatge { font-size: 13px; line-height: 1.45; margin: 10px 0 0; min-height: 18px; }
   .auth-missatge.error { color: #ff8f7a; }
   .auth-missatge.ok { color: var(--accent); }
@@ -2795,6 +2854,8 @@
       <button class="auth-secundari" id="auth-canvi" onclick="canviarModeAuth()">
         Encara no tens compte? Registra't
       </button>
+      <div class="auth-separador" aria-hidden="true"></div>
+      <button class="auth-visita" onclick="entrarModeVisita()">Prova-la sense registrar-te</button>
     </div>
 
     <!-- Vista B: sessió iniciada -->
@@ -3108,25 +3169,41 @@ const OBERTURES_NOVETATS = 4;
 // Hi ha navegadors que la barren (galetes bloquejades) o la tenen plena, i
 // llavors llegir-hi o escriure-hi atura la funció que ho intenta. Amb aquestes
 // dues, si no es pot recordar res, l'app segueix funcionant igualment.
+//
+// En MODE VISITA, cap d'aquestes sis funcions toca la memòria del mòbil: tot
+// va a una memòria a part, que es perd en tancar l'app. Així, si qui visita és
+// algú que fa servir l'app de debò en aquest mòbil, les seves coses (novetats,
+// fotos, el que tenia a mig cuinar...) es queden exactament com eren.
+// modeVisita es decideix aquí, tan aviat, perquè aquestes funcions ja el
+// necessiten mentre la pàgina es va fent.
+let modeVisita = new URLSearchParams(location.search).has('visita');
+const memoriaVisita = { local: new Map(), sessio: new Map() };
+
 function llegirLocal(clau) {
+  if (modeVisita) return memoriaVisita.local.has(clau) ? memoriaVisita.local.get(clau) : null;
   try { return localStorage.getItem(clau); } catch (e) { return null; }
 }
 function desarLocal(clau, valor) {
+  if (modeVisita) { memoriaVisita.local.set(clau, String(valor)); return; }
   try { localStorage.setItem(clau, valor); } catch (e) { /* no es pot recordar: tant se val */ }
 }
 function esborrarLocal(clau) {
+  if (modeVisita) { memoriaVisita.local.delete(clau); return; }
   try { localStorage.removeItem(clau); } catch (e) { /* no es pot oblidar: tant se val */ }
 }
 // La memòria de sessió: dura mentre l'app és oberta (canviar de finestra o
 // d'app, o recarregar, no la toca) i s'esborra en tancar-la. Per al que és
 // «d'ara», com el mode cuinar. Les mateixes precaucions que la permanent.
 function llegirSessio(clau) {
+  if (modeVisita) return memoriaVisita.sessio.has(clau) ? memoriaVisita.sessio.get(clau) : null;
   try { return sessionStorage.getItem(clau); } catch (e) { return null; }
 }
 function desarSessio(clau, valor) {
+  if (modeVisita) { memoriaVisita.sessio.set(clau, String(valor)); return; }
   try { sessionStorage.setItem(clau, valor); } catch (e) { /* no es pot recordar: tant se val */ }
 }
 function esborrarSessio(clau) {
+  if (modeVisita) { memoriaVisita.sessio.delete(clau); return; }
   try { sessionStorage.removeItem(clau); } catch (e) { /* no es pot oblidar: tant se val */ }
 }
 
@@ -3511,7 +3588,7 @@ function tancarNovetats() {
                 </div>
                 <i class="ti ti-chevron-right fletxa" aria-hidden="true"></i>
               </div>
-              <div class="scan-porta" id="btnAgruparImatges" onclick="document.getElementById('fileInputGrup').click()">
+              <div class="scan-porta" id="btnAgruparImatges" onclick="if (!importacioTancadaVisita()) document.getElementById('fileInputGrup').click()">
                 <span class="icon"><i class="ti ti-stack-2" aria-hidden="true"></i></span>
                 <div class="txt">
                   <strong>Una recepta en diverses imatges</strong>
@@ -3764,7 +3841,18 @@ const AJUDANT_URL = 'https://script.google.com/macros/s/AKfycbzz_Ty4hJ-3peRMSJjZ
 // ══════════════════════════════════════════════
 const SB_URL = 'https://jvfxrjasmhztjrupgivy.supabase.co';
 const SB_KEY = 'sb_publishable_ePIyb0NQCyt7E3yZNtbeUA_7BBOhlwO';
-const sb = window.supabase.createClient(SB_URL, SB_KEY);
+// ── Mode visita (v212) ──
+// Amb ?visita a l'adreça (el «Prova-la» de la pàgina de presentació) o amb el
+// botó de la pantalla d'entrada, l'app funciona amb les receptes d'exemple
+// (mode-visita/exemple.js) i no toca ni el Supabase ni la sessió de ningú.
+// No sobreviu a tornar a obrir l'app: per sortir-ne, es tanca.
+// Decisions de la Judy, del 30-10 al 01-12-2026 (pas 5 i 6 de la presentació).
+// (modeVisita es declara més amunt, amb les funcions de la memòria del mòbil.)
+// En mode visita, el client del Supabase no llegeix ni desa cap sessió: si
+// qui obre ?visita té el seu compte en aquest mòbil, el compte ni es toca.
+const sb = window.supabase.createClient(SB_URL, SB_KEY, modeVisita
+  ? { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } }
+  : undefined);
 
 let usuariaActiva = '';   // correu de la usuària (serveix de clau per a la cache local)
 let usuariaId     = null; // identificador intern, etiqueta de propietat de cada recepta
@@ -4163,6 +4251,7 @@ async function tancarSessio() {
 
 // Reacciona a qualsevol canvi de sessió (entrada, sortida, sessió recuperada)
 sb.auth.onAuthStateChange((event, session) => {
+  if (modeVisita) return;   // la visita no té sessió, i cap sessió la pot trepitjar
   if (session && session.user) {
     const nou = session.user.id !== usuariaId;
     usuariaId     = session.user.id;
@@ -4188,6 +4277,8 @@ function obrirSessioQuanEsPugui() {
 
 // Comprova si ja hi ha sessió oberta en carregar la pàgina
 sb.auth.getSession().then(({ data, error }) => {
+  // Amb ?visita a l'adreça, directament al mode visita, sense pantalla d'entrada
+  if (modeVisita) { entrarModeVisita(); return; }
   const senseSessio = !data || !data.session;
   if (error && gestionarConnexio(error, () => { if (senseSessio) obrirSessioQuanEsPugui(); })) return;
   // Ha vingut per un enllaç de recepta i aquí no té la sessió: en comptes del
@@ -4205,6 +4296,8 @@ sb.auth.getSession().then(({ data, error }) => {
 // la benvinguda el primer cop, i les novetats a partir de la quarta vegada
 // (així una usuària nova no rep totes dues coses de cop).
 function missatgesDInici() {
+  // La visita entra directament: ni benvinguda ni novetats (decisió del 18-11-2026)
+  if (modeVisita) return;
   const clau = 'obertures:' + usuariaId;
   const n = (parseInt(llegirLocal(clau), 10) || 0) + 1;
   desarLocal(clau, String(n));
@@ -4234,6 +4327,206 @@ function engegarReceptari() {
   // en tenia, ha hagut d'entrar-hi primer i el codi l'ha esperat.
   if (codiRebut) obrirReceptaCompartida(codiRebut);
 }
+
+// ── Entrar al mode visita ──
+// Hi porten l'adreça amb ?visita i el botó de la pantalla d'entrada. L'adreça
+// es queda amb ?visita perquè, si es recarrega la pàgina, la visita torni a
+// començar des de zero en comptes d'anar a parar a la pantalla d'entrada.
+async function entrarModeVisita() {
+  modeVisita = true;
+  // Si l'adreça no es deixa canviar, la visita entra igualment
+  if (!new URLSearchParams(location.search).has('visita')) {
+    try { history.replaceState(history.state, '', location.pathname + '?visita' + location.hash); } catch (e) {}
+  }
+  posarFranjaVisita();
+  await carregarExempleVisita();   // si falla, carregar() ensenya l'error de sempre
+  usuariaId = 'visita'; usuariaActiva = ''; nomUsuaria = '';
+  try { tancarConfigUrl(); } catch (e) {}
+  engegarReceptari();
+}
+
+// La franja de dalt i l'engranatge amagat. Textos aprovats el 18-11-2026.
+function posarFranjaVisita() {
+  document.body.classList.add('mode-visita');
+  if (document.getElementById('franja-visita')) return;
+  const franja = document.createElement('div');
+  franja.id = 'franja-visita';
+  franja.className = 'rebuda-marca franja-visita';
+  franja.innerHTML = '<i class="ti ti-eye" aria-hidden="true"></i><span>Mode visita: el que hi facis no es desarà</span>';
+  document.body.prepend(franja);
+}
+
+// Les dades d'exemple viuen en un fitxer a part, que només es baixa en mode
+// visita. Amb elles s'omple la memòria provisional: és la «base de dades» de la
+// visita, i es perd en tancar l'app.
+function carregarExempleVisita() {
+  if (window.EXEMPLE_VISITA) return Promise.resolve(omplirMemoriaVisita());
+  return new Promise(resol => {
+    const s = document.createElement('script');
+    s.src = 'mode-visita/exemple.js';
+    s.onload  = () => resol(omplirMemoriaVisita());
+    s.onerror = () => { console.error('No s\'ha pogut carregar mode-visita/exemple.js'); resol(false); };
+    document.head.appendChild(s);
+  });
+}
+
+const memVisita = { receptes: [], idees: [], menus: [], compra: null, items: [], seq: 0, marcades: new Set() };
+const copiaVisita = o => JSON.parse(JSON.stringify(o));
+function nouIdVisita(lletra) { return lletra + (++memVisita.seq); }
+
+function omplirMemoriaVisita() {
+  const ex = window.EXEMPLE_VISITA;
+  if (!ex || !ex.receptes || !ex.receptes.length) return false;
+  const ara = Date.now();
+  memVisita.receptes = ex.receptes.map((r, i) => Object.assign({}, r, { created_at: new Date(ara + i).toISOString() }));
+  memVisita.seq = 100;   // els identificadors nous no es poden confondre amb v1…v16
+  // Els menús: el dia 0 és avui, el dia que entra la visita
+  memVisita.menus = [];
+  for (const [n, apat, ids] of ex.menus) {
+    const d = sumarDies(avuiData(), n);
+    ids.forEach((rid, ordre) => {
+      const r = memVisita.receptes.find(x => x.id === rid);
+      if (!r) return;
+      memVisita.menus.push({
+        id: nouIdVisita('m'), setmana: isoData(dillunsDe(d)), dia: DIES_SETMANA[(d.getDay() + 6) % 7],
+        apat, recepta_id: rid, nom_recepta: r.nom, racions: r.racions || null, ordre,
+      });
+    });
+  }
+  // La llista de la compra la calcula l'app la primera vegada que s'obre. Ja hi ha
+  // la línia escrita a mà, i les línies marcades es marquen quan neixen.
+  memVisita.compra = null;
+  memVisita.items = (ex.compraAMa || []).map(nom => ({
+    id: nouIdVisita('c'), nom, clau: clauIngredient(nom), quantitat: null, unitat: '',
+    manual: true, origen: [], fet: false, nou: false, tret: false, editat: false,
+  }));
+  memVisita.marcades = new Set(ex.compraMarcades || []);
+  posarCategoriesVisita(ex.categories || []);
+  return true;
+}
+
+// Al desplegable de categories, només les sis de l'exemple, amb el «+ Nova
+// categoria…» de sempre al final; no les de sèrie de l'app (decisió del 18-11).
+// El selector del panell d'afegir es fa en carregar la pàgina: es refà aquí.
+function posarCategoriesVisita(cats) {
+  if (!cats.length) return;
+  CAT_OPCIONS.splice(0, CAT_OPCIONS.length, ...cats);
+  const refer = () => {
+    const sel = document.getElementById('catDefecte');
+    if (!sel) return;
+    sel.innerHTML = '<option value="">— Sense categoria —</option>'
+      + cats.map(c => `<option value="${escHTML(c)}">${escHTML(c)}</option>`).join('');
+  };
+  // Si la pàgina encara s'està fent, després del que l'omple en carregar
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', refer);
+  else refer();
+}
+
+// La llista de la compra ajunta per darrere els ingredients que són el mateix
+// en un altre idioma (pimentón dulce → paprika). Només en mode visita: l'app
+// encara no ho sap fer per a tothom (idees-per-mes-endavant.txt).
+function nomPerLlistaVisita(nom) {
+  const eq = window.EXEMPLE_VISITA && EXEMPLE_VISITA.equivalents;
+  return (eq && eq[String(nom).toLowerCase()]) || nom;
+}
+
+// La mateixa feina que les funcions db... de sota, però sobre la memòria
+// provisional. Tornen el mateix que tornaria el Supabase, i sempre còpies: així
+// l'app no pot canviar la «base de dades» sense passar per aquí.
+const DB_VISITA = {
+  crearRecepta(dades) {
+    const fila = Object.assign({}, dades, { id: nouIdVisita('v'), created_at: new Date().toISOString() });
+    memVisita.receptes.push(fila);
+    return copiaVisita(fila);
+  },
+  actualitzarRecepta(id, dades) {
+    const r = memVisita.receptes.find(x => String(x.id) === String(id));
+    if (r) Object.assign(r, dades);
+    return true;
+  },
+  esborrarRecepta(id) {
+    memVisita.receptes = memVisita.receptes.filter(x => String(x.id) !== String(id));
+    return true;
+  },
+  // La foto es queda dins la mateixa memòria, tal com arriba
+  pujarFoto(id, dataUrl) {
+    DB_VISITA.actualitzarRecepta(id, { foto: dataUrl });
+    return dataUrl;
+  },
+  crearIdea(dades) {
+    const fila = Object.assign({}, dades, { id: nouIdVisita('i'), created_at: new Date().toISOString() });
+    memVisita.idees.push(fila);
+    return copiaVisita(fila);
+  },
+  actualitzarIdea(id, dades) {
+    const i = memVisita.idees.find(x => String(x.id) === String(id));
+    if (i) Object.assign(i, dades);
+    return true;
+  },
+  esborrarIdea(id) {
+    memVisita.idees = memVisita.idees.filter(x => String(x.id) !== String(id));
+    return true;
+  },
+  llegirMenus(setmana) {
+    return copiaVisita(memVisita.menus.filter(p => p.setmana === setmana).sort((a, b) => a.ordre - b.ordre));
+  },
+  afegirPlat(fila) {
+    const nou = Object.assign({}, fila, { id: nouIdVisita('m') });
+    memVisita.menus.push(nou);
+    return copiaVisita(nou);
+  },
+  actualitzarPlat(id, dades) {
+    const p = memVisita.menus.find(x => x.id === id);
+    if (p) Object.assign(p, dades);
+    return true;
+  },
+  esborrarPlat(id) {
+    memVisita.menus = memVisita.menus.filter(x => x.id !== id);
+    return true;
+  },
+  comptarMenusDeRecepta(receptaId) {
+    return memVisita.menus.filter(p => String(p.recepta_id) === String(receptaId)).length;
+  },
+  llegirMenusDeSetmanes(setmanes) {
+    return copiaVisita(memVisita.menus.filter(p => setmanes.includes(p.setmana)));
+  },
+  llegirCompra() {
+    return memVisita.compra ? copiaVisita(memVisita.compra) : null;
+  },
+  desarCompra(dades) {
+    memVisita.compra = Object.assign({ user_id: 'visita' }, memVisita.compra || {}, dades);
+    return copiaVisita(memVisita.compra);
+  },
+  llegirItemsCompra() {
+    return copiaVisita(memVisita.items);
+  },
+  afegirItemsCompra(files) {
+    const noves = files.map(f => {
+      const it = Object.assign({ id: nouIdVisita('c'), fet: false, nou: false, tret: false, editat: false, manual: false }, f);
+      // Les línies que l'exemple porta marcades, la primera vegada que surten
+      if (memVisita.marcades.has(it.nom)) { it.fet = true; memVisita.marcades.delete(it.nom); }
+      return it;
+    });
+    memVisita.items.push(...noves);
+    return copiaVisita(noves);
+  },
+  actualitzarItemCompra(id, dades) {
+    const it = memVisita.items.find(x => x.id === id);
+    if (it) Object.assign(it, dades);
+    return true;
+  },
+  actualitzarTotsItemsCompra(dades) {
+    memVisita.items.forEach(it => Object.assign(it, dades));
+    return true;
+  },
+  esborrarItemsCompra(ids) {
+    memVisita.items = memVisita.items.filter(x => !ids.includes(x.id));
+    return true;
+  },
+  comptarCompraDeRecepta(receptaId) {
+    return memVisita.items.filter(it => (it.origen || []).some(o => String(o.recepta) === String(receptaId))).length;
+  },
+};
 
 // ══════════════════════════════════════════════
 // CAPA DE DADES — traducció entre l'app i Supabase
@@ -4305,19 +4598,29 @@ function numOnull(v) {
   return isNaN(n) ? null : n;
 }
 
+// ┌────────────────────────────────────────────────────────────────────┐
+// │ IMPORTANT: tota funció que llegeixi o desi al Supabase va en aquest │
+// │ bloc, i ha de funcionar també en MODE VISITA. La primera línia de   │
+// │ cada una desvia cap a DB_VISITA, la memòria provisional de la       │
+// │ visita: si n'afegeixes una de nova, afegeix-li la seva germana allà. │
+// │ Si no, un visitant escriuria al Supabase o l'app li fallaria.        │
+// └────────────────────────────────────────────────────────────────────┘
 // ── Receptes ──
 async function dbCrearRecepta(dades) {
+  if (modeVisita) return DB_VISITA.crearRecepta(dades);
   const { data, error } = await sb.from('receptes').insert(dades).select().single();
   if (error) { gestionarError(error, 'No s\'ha pogut desar la recepta'); return null; }
   return data;
 }
 async function dbActualitzarRecepta(id, dades) {
+  if (modeVisita) return DB_VISITA.actualitzarRecepta(id, dades);
   if (!id) { mostrarToast('❌ No s\'ha trobat la recepta'); return false; }
   const { error } = await sb.from('receptes').update(dades).eq('id', id);
   if (error) { gestionarError(error, 'No s\'han pogut desar els canvis'); return false; }
   return true;
 }
 async function dbEsborrarRecepta(id) {
+  if (modeVisita) return DB_VISITA.esborrarRecepta(id);
   if (!id) return false;
   await sb.storage.from('fotos').remove([usuariaId + '/' + id + '.jpg']).catch(() => {});
   const { error } = await sb.from('receptes').delete().eq('id', id);
@@ -4327,6 +4630,7 @@ async function dbEsborrarRecepta(id) {
 
 // ── Fotos (bucket "fotos", una carpeta per usuària) ──
 async function dbPujarFoto(id, dataUrl) {
+  if (modeVisita) return DB_VISITA.pujarFoto(id, dataUrl);
   if (!id) { mostrarToast('❌ No s\'ha trobat la recepta'); return null; }
   try {
     const blob = await (await fetch(dataUrl)).blob();
@@ -4345,6 +4649,7 @@ async function dbPujarFoto(id, dataUrl) {
   }
 }
 async function dbTreureFoto(id) {
+  if (modeVisita) return DB_VISITA.actualitzarRecepta(id, { foto: '' });
   if (!id) return false;
   await sb.storage.from('fotos').remove([usuariaId + '/' + id + '.jpg']);
   return dbActualitzarRecepta(id, { foto: '' });
@@ -4352,17 +4657,20 @@ async function dbTreureFoto(id) {
 
 // ── Idees ──
 async function dbCrearIdea(dades) {
+  if (modeVisita) return DB_VISITA.crearIdea(dades);
   const { data, error } = await sb.from('idees').insert(dades).select().single();
   if (error) { gestionarError(error, 'No s\'ha pogut desar la idea'); return null; }
   return data;
 }
 async function dbActualitzarIdea(id, dades) {
+  if (modeVisita) return DB_VISITA.actualitzarIdea(id, dades);
   if (!id) { mostrarToast('❌ No s\'ha trobat la idea'); return false; }
   const { error } = await sb.from('idees').update(dades).eq('id', id);
   if (error) { gestionarError(error, 'No s\'han pogut desar els canvis'); return false; }
   return true;
 }
 async function dbEsborrarIdea(id) {
+  if (modeVisita) return DB_VISITA.esborrarIdea(id);
   if (!id) return false;
   const { error } = await sb.from('idees').delete().eq('id', id);
   if (error) { gestionarError(error, 'No s\'ha pogut eliminar la idea'); return false; }
@@ -4371,23 +4679,27 @@ async function dbEsborrarIdea(id) {
 
 // ── Menús (una fila per plat) ──
 async function dbLlegirMenus(setmana) {
+  if (modeVisita) return DB_VISITA.llegirMenus(setmana);
   const { data, error } = await sb.from('menus')
     .select('*').eq('setmana', setmana).order('ordre', { ascending: true });
   if (error) { gestionarError(error, 'No s\'han pogut carregar els menús'); return null; }
   return data;
 }
 async function dbAfegirPlat(fila) {
+  if (modeVisita) return DB_VISITA.afegirPlat(fila);
   const { data, error } = await sb.from('menus').insert(fila).select().single();
   if (error) { gestionarError(error, 'No s\'ha pogut afegir el plat'); return null; }
   return data;
 }
 async function dbActualitzarPlat(id, dades) {
+  if (modeVisita) return DB_VISITA.actualitzarPlat(id, dades);
   if (!id) return false;
   const { error } = await sb.from('menus').update(dades).eq('id', id);
   if (error) { gestionarError(error, 'No s\'han pogut desar els canvis'); return false; }
   return true;
 }
 async function dbEsborrarPlat(id) {
+  if (modeVisita) return DB_VISITA.esborrarPlat(id);
   if (!id) return false;
   const { error } = await sb.from('menus').delete().eq('id', id);
   if (error) { gestionarError(error, 'No s\'ha pogut treure el plat'); return false; }
@@ -4395,6 +4707,7 @@ async function dbEsborrarPlat(id) {
 }
 // Quants plats dels menús apunten a una recepta (per avisar abans d'esborrar-la)
 async function dbComptarMenusDeRecepta(receptaId) {
+  if (modeVisita) return DB_VISITA.comptarMenusDeRecepta(receptaId);
   const { count, error } = await sb.from('menus')
     .select('id', { count: 'exact', head: true }).eq('recepta_id', receptaId);
   if (error) { console.error(error); return 0; }
@@ -4403,6 +4716,7 @@ async function dbComptarMenusDeRecepta(receptaId) {
 // Els plats de més d'una setmana de cop: la llista de la compra pot saltar de
 // setmana (un dissabte, tres dies són dissabte, diumenge i dilluns)
 async function dbLlegirMenusDeSetmanes(setmanes) {
+  if (modeVisita) return DB_VISITA.llegirMenusDeSetmanes(setmanes);
   const { data, error } = await sb.from('menus').select('*').in('setmana', setmanes);
   if (error) { gestionarError(error, 'No s\'han pogut carregar els menús'); return null; }
   return data;
@@ -4410,38 +4724,45 @@ async function dbLlegirMenusDeSetmanes(setmanes) {
 
 // ── Llista de la compra (una llista per usuària, i una fila per línia) ──
 async function dbLlegirCompra() {
+  if (modeVisita) return DB_VISITA.llegirCompra();
   const { data, error } = await sb.from('compra_llista').select('*').maybeSingle();
   if (error) { gestionarError(error, 'No s\'ha pogut carregar la llista de la compra'); return { error: true }; }
   return data;   // null si encara no n'hi ha
 }
 async function dbDesarCompra(dades) {
+  if (modeVisita) return DB_VISITA.desarCompra(dades);
   const { data, error } = await sb.from('compra_llista').upsert(dades).select().single();
   if (error) { gestionarError(error, 'No s\'ha pogut desar la llista de la compra'); return null; }
   return data;
 }
 async function dbLlegirItemsCompra() {
+  if (modeVisita) return DB_VISITA.llegirItemsCompra();
   const { data, error } = await sb.from('compra_items').select('*');
   if (error) { gestionarError(error, 'No s\'ha pogut carregar la llista de la compra'); return null; }
   return data;
 }
 async function dbAfegirItemsCompra(files) {
+  if (modeVisita) return DB_VISITA.afegirItemsCompra(files);
   if (!files.length) return [];
   const { data, error } = await sb.from('compra_items').insert(files).select();
   if (error) { gestionarError(error, 'No s\'ha pogut desar la llista de la compra'); return null; }
   return data;
 }
 async function dbActualitzarItemCompra(id, dades) {
+  if (modeVisita) return DB_VISITA.actualitzarItemCompra(id, dades);
   if (!id) return false;
   const { error } = await sb.from('compra_items').update(dades).eq('id', id);
   if (error) { gestionarError(error, 'No s\'han pogut desar els canvis'); return false; }
   return true;
 }
 async function dbActualitzarTotsItemsCompra(dades) {
+  if (modeVisita) return DB_VISITA.actualitzarTotsItemsCompra(dades);
   const { error } = await sb.from('compra_items').update(dades).not('id', 'is', null);
   if (error) { gestionarError(error, 'No s\'han pogut desar els canvis'); return false; }
   return true;
 }
 async function dbEsborrarItemsCompra(ids) {
+  if (modeVisita) return DB_VISITA.esborrarItemsCompra(ids);
   if (!ids.length) return true;
   const { error } = await sb.from('compra_items').delete().in('id', ids);
   if (error) { gestionarError(error, 'No s\'han pogut desar els canvis'); return false; }
@@ -4449,6 +4770,7 @@ async function dbEsborrarItemsCompra(ids) {
 }
 // Quantes línies de la llista de la compra surten d'una recepta (per avisar abans d'esborrar-la)
 async function dbComptarCompraDeRecepta(receptaId) {
+  if (modeVisita) return DB_VISITA.comptarCompraDeRecepta(receptaId);
   const { count, error } = await sb.from('compra_items')
     .select('id', { count: 'exact', head: true })
     .contains('origen', JSON.stringify([{ recepta: receptaId }]));
@@ -6274,12 +6596,15 @@ async function carregar() {
   carregant = true;
   try {
     // Llegim les receptes de Supabase (les regles de seguretat ja filtren: només les teves)
-    const { data: files, error } = await sb.from('receptes')
-      .select('*').order('created_at', { ascending: true });
+    // En mode visita, les receptes d'exemple de la memòria provisional
+    const { data: files, error } = modeVisita
+      ? (memVisita.receptes.length ? { data: copiaVisita(memVisita.receptes), error: null }
+                                   : { data: null, error: new Error('Sense receptes d\'exemple') })
+      : await sb.from('receptes').select('*').order('created_at', { ascending: true });
     if (error) throw error;
     receptes = files.map(deDB);
     // I les categories personalitzades que hagi creat aquesta usuària
-    const { data: cats } = await sb.from('categories').select('nom');
+    const { data: cats } = modeVisita ? { data: [] } : await sb.from('categories').select('nom');
     (cats || []).forEach(c => {
       if (c.nom && !CAT_OPCIONS.includes(c.nom)) CAT_OPCIONS.push(c.nom);
     });
@@ -7219,6 +7544,7 @@ function escriurePart(id, part) {
 
 // «Afegir des d'una foto»: el mòbil obre el seu selector (càmera o galeria)
 function afegirPartDesDeFoto(id, part) {
+  if (importacioTancadaVisita()) return;
   const input = document.createElement('input');
   input.type = 'file';
   input.accept = 'image/*';
@@ -7671,6 +7997,7 @@ async function capturarFoto(domId) {
 let fotosEscaner = [];
 
 function obrirCameraEscaner() {
+  if (importacioTancadaVisita()) return;
   if (document.querySelector('.camera-overlay')) return;
   fotosEscaner = [];
   const overlay = document.createElement('div');
@@ -7885,11 +8212,12 @@ function marcarOcrDisponible(potLlegir) {
   avisServidor.classList.toggle('visible', !potLlegir);
 }
 
-dropZone.addEventListener('click', () => fileInput.click());
+dropZone.addEventListener('click', () => { if (importacioTancadaVisita()) return; fileInput.click(); });
 dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
 dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
 dropZone.addEventListener('drop', e => {
   e.preventDefault(); dropZone.classList.remove('drag-over');
+  if (importacioTancadaVisita()) return;
   afegirFitxers([...e.dataTransfer.files]);
 });
 fileInput.addEventListener('change', () => { afegirFitxers([...fileInput.files]); fileInput.value = ''; });
@@ -7908,6 +8236,7 @@ function tipusFitxer(file) {
 }
 
 function afegirFitxers(files) {
+  if (importacioTancadaVisita()) return;   // per si hi arriba per un altre camí
   files.forEach(file => {
     const tipus = tipusFitxer(file);
     if (!tipus) return;
@@ -7924,6 +8253,7 @@ function afegirFitxers(files) {
 // que es processarà com UNA sola recepta. Una sola foto entra pel camí normal.
 function afegirGrupFotos(files) {
   if (!files || !files.length) return;
+  if (importacioTancadaVisita()) return;
   if (files.length === 1) { afegirFitxers(files); return; }
   const idx = items.length;
   const item = {
@@ -8010,7 +8340,8 @@ function confirmarNovaCat(input) {
     }
 
     // Guarda la categoria nova a Supabase (no bloquegem la interfície esperant-ho)
-    sb.from('categories').insert({ nom }).then(() => {}, () => {});
+    // (En mode visita, la categoria nova viu només fins que es tanca l'app)
+    if (!modeVisita) sb.from('categories').insert({ nom }).then(() => {}, () => {});
   }
 
   sel.value = nom;
@@ -9152,6 +9483,7 @@ async function assegurarNomUsuaria() {
   if (nomUsuaria) return nomUsuaria;
   const nom = await demanarNomUsuaria();
   if (!nom) return '';                       // ha cancel·lat: no s'envia res
+  if (modeVisita) return '';                 // la visita no té compte on desar-lo
   const { error } = await sb.auth.updateUser({ data: { nom } });
   if (error) { gestionarError(error, 'No s\'ha pogut desar el teu nom'); return ''; }
   nomUsuaria = nom;
@@ -9159,6 +9491,7 @@ async function assegurarNomUsuaria() {
 }
 
 async function compartirRecepta(id) {
+  if (modeVisita) { avisNoDisponibleVisita('Per enviar receptes a altres persones cal tenir un compte.'); return; }
   const r = receptaPerId(id);
   if (!r) { mostrarToast('❌ No s\'ha trobat la recepta'); return; }
 
@@ -9280,6 +9613,7 @@ async function obrirReceptaEnganxada() {
 
 async function obrirReceptaCompartida(codi) {
   codiRebut = '';
+  if (modeVisita) { avisNoDisponibleVisita('Per rebre receptes cal tenir un compte.'); return; }
   const { data, error } = await sb.rpc('recepta_compartida', { p_codi: codi });
   if (error) { gestionarError(error, 'No s\'ha pogut obrir la recepta'); return; }
   if (!data || !data.dades) { pintarEnllacCaducat(); return; }
@@ -9740,6 +10074,7 @@ async function importarEnllac() {
   const input = document.getElementById('urlImport');
   let url = input.value.trim();
   if (!url) { input.focus(); return; }
+  if (importacioTancadaVisita()) return;
   if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
 
   let hostname = '';
@@ -10071,8 +10406,10 @@ async function carregarIdees() {
   carregantIdees = true;
   const sub = document.getElementById('subtitol-idees');
   try {
-    const { data, error } = await sb.from('idees')
-      .select('*').order('created_at', { ascending: true });
+    // En mode visita, les idees que hagi apuntat la visita (n'arrenca sense cap)
+    const { data, error } = modeVisita
+      ? { data: copiaVisita(memVisita.idees), error: null }
+      : await sb.from('idees').select('*').order('created_at', { ascending: true });
     if (error) throw error;
     idees = data.map(ideaDeDB);
     ideesCarregades = true;
@@ -10655,8 +10992,9 @@ function nomDePlat(p) {
 function receptaEsborrada(p) { return !receptaDePlat(p); }
 
 // ── La cara visual d'un plat ──
-// La mateixa peça a les tres mides: la tira del dia plegat (23 px), la fila del
-// dia desplegat (36 px) i la targeta de la fitxa d'àpat (50 px). Si el plat té
+// La mateixa peça a totes les mides: la rodona del selector d'àpat (23 px), la
+// fila del dia desplegat (36 px), la targeta de la fitxa d'àpat (50 px) i les
+// caselles de foto de la setmana (el mòbil i l'ordinador). Si el plat té
 // foto, la foto; si no, la inicial del nom sobre el color de la seva categoria.
 // Passa per aquí tothom: si un dia canvia el criteri, canvia en un sol lloc.
 function inicialPlat(nom) {
@@ -10695,21 +11033,8 @@ function minisTallades(plats, max) {
        + (resta > 0 ? `<span class="tira-mes">+${resta}</span>` : '');
 }
 
-// La tira d'un àpat al dia plegat, a l'ordinador (al mòbil, des de la v210, hi
-// ha la graella de fotos: casellaApat). Es talla a 6 i la resta es compta. Sis és el
-// que cap en una sola fila en un mòbil estret; si no hi cabessin, el `flex-wrap`
-// les baixaria i la pastilla creixeria, que és justament el que no volem.
-const MINIS_PER_APAT = 6;
-// A la casella del selector d'àpat n'hi caben menys: fa la meitat d'ampla que
-// una fila del dia plegat i, amb el «+» a la dreta, a la quarta ja no hi cabria.
+// Les que caben a una casella del selector d'àpat, amb el «+» a la dreta
 const MINIS_PER_CASELLA = 2;
-
-function tiraMinis(etiqueta, plats) {
-  return `<div class="resum-tira">
-      <span class="apat-etiq">${etiqueta}</span>
-      ${minisTallades(plats, MINIS_PER_APAT)}
-    </div>`;
-}
 
 // ── La setmana al mòbil: la graella de fotos (v210) ──
 // La capçalera del dia amb la data: «Dilluns 30». El punt d'avui, com sempre.
@@ -10747,6 +11072,55 @@ function casellaApat(dia, apat, plats) {
       ${peces}${etiq}${mes}
       <span class="casella-nom${fora ? ' esborrada' : ''}">${escHTML(nomDePlat(primer))}</span>
     </button>`;
+}
+
+// ── La setmana a l'ordinador: la taula (v212) ──
+// La casella d'un àpat, germana de casellaApat: també fins a tres fotos i el
+// «+N» de les que no s'hi veuen, però cada foto porta el nom del seu plat. No
+// és un botó: tocar-la obre el dia a la dreta, com tota la fila. La buida sí que
+// ho és: obre el dia i va directa a «Afegir plat».
+function casellaTaula(dia, apat, plats) {
+  if (!plats.length) {
+    const etiqueta = apat === 'dinar' ? 'Dinar' : 'Sopar';
+    return `<button class="casella buida" aria-label="${etiqueta} de ${dia}: afegir plat"
+                    onclick="event.stopPropagation(); obrirDia('${dia}'); obrirCercadorPlat('${dia}','${apat}')">
+        <i class="ti ti-plus" aria-hidden="true"></i>
+      </button>`;
+  }
+  const trossos = plats.slice(0, 3).map(p => `<div class="casella-tros">
+        ${miniPlat(p, 'casella-peca')}
+        <span class="casella-nom${receptaEsborrada(p) ? ' esborrada' : ''}">${escHTML(nomDePlat(p))}</span>
+      </div>`).join('');
+  const mes = plats.length > 3 ? `<span class="casella-mes">+${plats.length - 3}</span>` : '';
+  return `<div class="casella n${Math.min(plats.length, 3)}">${trossos}${mes}</div>`;
+}
+function capTaula() {
+  return `<div class="taula-cap" aria-hidden="true">
+      <span></span><span class="apat-titol">Dinar</span><span class="apat-titol">Sopar</span>
+    </div>`;
+}
+// Un dia: tota la fila l'obre a la dreta. La data és un botó perquè també s'hi
+// pugui arribar amb el teclat; el seu clic puja fins a la fila.
+function filaTaula(dia, nomDia, dinar, sopar) {
+  const buit  = !dinar.length && !sopar.length;
+  const obert = diaObert === dia;
+  const data  = sumarDies(setmanaActual, DIES_SETMANA.indexOf(dia));
+  const cos   = buit
+    ? `<button class="dia-graella-buit">
+         <span>Sense plats</span>
+         <span><i class="ti ti-plus" aria-hidden="true"></i> Afegir</span>
+       </button>`
+    : casellaTaula(dia, 'dinar', dinar) + casellaTaula(dia, 'sopar', sopar);
+  return `<div class="taula-dia${buit ? ' buida' : ''}${obert ? ' obert' : ''}" id="dia-${dia}" onclick="obrirDia('${dia}')">
+      <button class="taula-data" aria-pressed="${obert}">
+        <span class="taula-num">${data.getDate()}</span>
+        <span class="dia-nom-fila">
+          ${esAvui(dia) ? '<span class="avui-punt" aria-hidden="true"></span>' : ''}
+          <span class="dia-nom">${nomDia}</span>
+        </span>
+      </button>
+      ${cos}
+    </div>`;
 }
 
 // Avui només es marca si la setmana que estàs mirant és aquesta: si no, el punt
@@ -10821,7 +11195,7 @@ function pintarSetmana() {
   if (esOrdinador() && !diaObert) diaObert = diaObertPerDefecte();
 
   const cont = document.getElementById('menus-dies');
-  if (cont) cont.innerHTML = DIES_SETMANA.map(pintarDia).join('');
+  if (cont) cont.innerHTML = (esOrdinador() ? capTaula() : '') + DIES_SETMANA.map(pintarDia).join('');
   pintarDiaObert();
 
   const sub = document.getElementById('subtitol-planificacio');
@@ -10840,33 +11214,8 @@ function pintarDia(dia) {
   const sopar  = platsDe(dia, 'sopar');
   const buit   = !dinar.length && !sopar.length;
 
-  // El nom del dia, amb el punt d'avui al davant si toca
-  const capsalera = `<span class="dia-nom-fila">
-      ${esAvui(dia) ? '<span class="avui-punt" aria-hidden="true"></span>' : ''}
-      <span class="dia-nom">${nomDia}</span>
-    </span>`;
-
-  // A l'ordinador el dia no es desplega aquí: s'obre a la dreta. La pastilla
-  // es queda plegada, s'il·lumina si és la que hi ha oberta, i la fletxa
-  // apunta cap on és el dia.
-  if (esOrdinador()) {
-    const obert = diaObert === dia;
-    const resum = buit
-      ? '<div class="dia-resum"><span class="dia-buit">Sense plats</span></div>'
-      : `<div class="dia-resum tires">${
-          [['Dinar', dinar], ['Sopar', sopar]]
-            .filter(([, plats]) => plats.length)
-            .map(([etiqueta, plats]) => tiraMinis(etiqueta, plats))
-            .join('')
-        }</div>`;
-    return `<div class="dia-card${buit ? ' buida' : ''}${obert ? ' obert' : ''}" id="dia-${dia}">
-      <div class="dia-head" onclick="obrirDia('${dia}')">
-        ${capsalera}
-        <i class="ti ti-chevron-right" aria-hidden="true"></i>
-      </div>
-      ${resum}
-    </div>`;
-  }
+  // A l'ordinador el dia no es desplega aquí: la fila s'il·lumina i s'obre a la dreta
+  if (esOrdinador()) return filaTaula(dia, nomDia, dinar, sopar);
 
   // Al mòbil, la capçalera porta també la data i quants plats hi ha (v210)
   const capMobil = capsaleraMobil(dia, nomDia);
@@ -10986,6 +11335,12 @@ function pintarDiaObert() {
     ${bloc('dinar')}
     ${bloc('sopar')}
   </div>`;
+
+  // Un altre dia comença per dalt; si és el mateix (racions, reordenar…), no es mou
+  if (cont.dataset.dia !== isoData(data)) {
+    cont.dataset.dia = isoData(data);
+    cont.scrollTop = 0;
+  }
 }
 
 // ── La fitxa d'àpat ──
@@ -11285,15 +11640,32 @@ function tancarDemanarText(resposta) {
 // ── Demanar un «segur que…?» ──
 // Substitueix el confirm(). `if (!await demanarConfirmacio({...})) return;`
 let respondreConfirmacio = null;
-function demanarConfirmacio({ titol, text, boto = 'D\'acord' }) {
+// Amb `senseCancel`, és un avís d'un sol botó (el «No disponible» de la visita).
+function demanarConfirmacio({ titol, text, boto = 'D\'acord', senseCancel = false }) {
   return new Promise(resol => {
     respondreConfirmacio = resol;
     document.getElementById('confirm-picker-titol').textContent = titol;
     document.getElementById('confirm-picker-text').textContent  = text;
     document.getElementById('confirm-picker-boto').textContent  = boto;
+    document.querySelector('#confirm-picker .text-picker-cancel').style.display = senseCancel ? 'none' : '';
     document.getElementById('confirm-picker').classList.add('visible');
     setTimeout(() => document.getElementById('confirm-picker-boto').focus(), 60);
   });
+}
+// Les tres coses que la visita no pot fer: enviar, rebre i importar receptes.
+// Textos aprovats per la Judy (18-11 i 01-12-2026).
+function avisNoDisponibleVisita(text) {
+  return demanarConfirmacio({ titol: 'No disponible en mode visita', text, boto: 'D\'acord', senseCancel: true });
+}
+// Totes les portes d'importar (fitxers, càmera, diverses imatges, enllaç i
+// «Afegir des d'una foto» de la fitxa) es tanquen en mode visita: la foto i
+// l'enllaç passen pel Google de la Judy, i una lectura dolenta faria mala
+// primera impressió. El panell es veu igual i el formulari a mà funciona.
+// Decisió de la Judy, 01-12-2026. Torna true si la porta és tancada.
+function importacioTancadaVisita() {
+  if (!modeVisita) return false;
+  avisNoDisponibleVisita('Per afegir receptes des d\'una foto, un PDF, un Word o un enllaç cal tenir un compte.');
+  return true;
 }
 function tancarDemanarConfirmacio(resposta) {
   document.getElementById('confirm-picker').classList.remove('visible');
@@ -11636,7 +12008,8 @@ function calcularCompra(plats) {
     const factor  = (base && racions) ? racions / base : 1;
 
     for (const ing of getIngredientsParsed(r)) {
-      const nom  = nomNetIngredient(ing.n);
+      let nom = nomNetIngredient(ing.n);
+      if (modeVisita) nom = nomPerLlistaVisita(nom);   // guisantes → pèsols, només de visita
       const clau = clauIngredient(nom);
       if (!clau) continue;
       const q   = (ing.q === null || ing.q === undefined) ? null : ing.q * factor;
