@@ -89,7 +89,7 @@ window.EXEMPLE_VISITA = {
                          "url":  "",
                          "foto":  "mode-visita/fotos/pancakes.jpg",
                          "etiquetes":  "",
-                         "instruccions":  "Triturar-ho tot amb el túrmix. \nSi pot ser, deixar reposar una nit.\nAmb la paella ben calenta i sense oli, tirar-hi uma cullerada de massa, i deixar-la coure. Quan ja ho està, donar-li la volta.",
+                         "instruccions":  "Triturar-ho tot amb el túrmix. \nSi pot ser, deixar reposar una nit.\nAmb la paella ben calenta i sense oli, tirar-hi una cullerada de massa, i deixar-la coure. Quan ja ho està, donar-li la volta.",
                          "comentaris":  "",
                          "valoracio":  5,
                          "racions":  8
@@ -149,7 +149,7 @@ window.EXEMPLE_VISITA = {
                          "url":  "https://www.pickuplimes.com/recipe/creamy-beetroot-sweet-potato-soup-260",
                          "foto":  "mode-visita/fotos/crema-remolatxa-moniato.jpg",
                          "etiquetes":  "fred",
-                         "instruccions":  "Pelar i tallar les verdures i la poma. Posar-les a una cassola amb l’aigua.\nAfegir-hi el comí i la paprika, i la pastilla de caldo. Deixar bullir uns 15-20 min.\nTriturar amb el mini-pímer.\nAfegir-hi la llet de coco, remenar bé.",
+                         "instruccions":  "Pelar i tallar les verdures i la poma. Posar-les a una cassola amb l’aigua.\nAfegir-hi el comí i la paprika, i la pastilla de brou. Deixar bullir uns 15-20 min.\nTriturar amb el mini-pímer.\nAfegir-hi la llet de coco, remenar bé.",
                          "comentaris":  "Si varien les proporcions una mica, no passa res.",
                          "valoracio":  5,
                          "racions":  5
@@ -164,7 +164,7 @@ window.EXEMPLE_VISITA = {
                          "url":  "",
                          "foto":  "mode-visita/fotos/crema-pesols-menta.jpg",
                          "etiquetes":  "fred, sopar ràpid",
-                         "instruccions":  "Pelar i tallar la ceba.\nA una olla o cassola amb una mica d\u0027oli, posar-hi la ceba o porro i saltar-ho uns 10 minuts, amb una mica de sal.\nAfegir-hi els pèsols i saltar-ho 5 minuts més.\nAfegir-hi la llet de coco i, després, aigua fins a cobrir 3/4 parts de les verdures. Tapar-ho i deixar-ho cuinar uns 20 minuts.\nApagar el foc i afegir-hi un pessic de peobre negre, un passic de comí i les fulles de menta. \nTriturar-ho fins a aconseguir una crema homogènia. Deixar-la refredar uns minuts a temperatura ambient.\nOpcional: rentar, tallar i posar maduixots o fulles de menta a sobre dels bols amb la crema.\nAfegir-hi un raig d\u0027oli.",
+                         "instruccions":  "Pelar i tallar la ceba.\nA una olla o cassola amb una mica d\u0027oli, posar-hi la ceba o porro i saltar-ho uns 10 minuts, amb una mica de sal.\nAfegir-hi els pèsols i saltar-ho 5 minuts més.\nAfegir-hi la llet de coco i, després, aigua fins a cobrir 3/4 parts de les verdures. Tapar-ho i deixar-ho cuinar uns 20 minuts.\nApagar el foc i afegir-hi un pessic de pebre negre, un pessic de comí i les fulles de menta. \nTriturar-ho fins a aconseguir una crema homogènia. Deixar-la refredar uns minuts a temperatura ambient.\nOpcional: rentar, tallar i posar maduixots o fulles de menta a sobre dels bols amb la crema.\nAfegir-hi un raig d\u0027oli.",
                          "comentaris":  "En cas que els pèsols estiguin congelats, procurar descongelar-los abans de fer la recepta.",
                          "valoracio":  5,
                          "racions":  4
@@ -209,7 +209,7 @@ window.EXEMPLE_VISITA = {
                          "url":  "",
                          "foto":  "mode-visita/fotos/cauliflower-bites.jpg",
                          "etiquetes":  "",
-                         "instruccions":  "Precalienta el horno a 185ºC.\nDesmenuza la coliflor. \nEn tu procesador de alimentos, añade los ingredientes de los falafels. \nProcesa pero tampoco demasiado para tener una textura homogénea pero tampoco queremos que quede demasiado “lisa”.\nPon la masa en la nevera unos minutos. \nSácala y forma bolitas con tus manos. \nHornea unos 35-40 minutos o hasta que veas que están doradas. \nA media cocción, yo les dí la vuelta.",
+                         "instruccions":  "Precalienta el horno a 185ºC.\nDesmenuza la coliflor. \nEn tu procesador de alimentos, añade los ingredientes de los falafels. \nProcesa pero tampoco demasiado para tener una textura homogénea pero tampoco queremos que quede demasiado “lisa”.\nPon la masa en la nevera unos minutos. \nSácala y forma bolitas con tus manos. \nHornea unos 35-40 minutos o hasta que veas que están doradas. \nA media cocción, yo les di la vuelta.",
                          "comentaris":  "Combinacions: verdures al forn, pesto de pèsols...",
                          "valoracio":  4,
                          "racions":  4
