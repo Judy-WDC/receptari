@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   ╔══════════════════════════════════════════════════════════════╗
-  ║  VERSIÓ 212 · 01-12-2026 · EN CURS: el mode visita           ║
+  ║  VERSIÓ 212 · 20-12-2026 · EN CURS: visita i menús ordinador ║
   ╚══════════════════════════════════════════════════════════════╝
   Aquest és el fitxer viu de l'app: sempre conté els últims canvis.
   El número de dalt s'apuja UNA unitat per cada tanda de canvis, i és el
@@ -1663,9 +1663,6 @@
      la pastilla nova. Aquest és l'últim graó de l'escala, i per això la pastilla
      de base no el pot ocupar. */
   .dia-card.obert { background: #1d3b46; border-color: rgba(245,247,73,0.25); }
-  /* Dia sense plats: no té menys fons, té menys tinta */
-  .dia-card.buida .dia-nom { color: var(--text-muted); }
-  .dia-card.buida .dia-head i { color: #4d6b78; }
   .dia-head {
     display: flex; align-items: center; justify-content: space-between;
     padding: 0.8rem 1rem; cursor: pointer;
@@ -1680,25 +1677,16 @@
     width: 6px; height: 6px; border-radius: 50%; background: var(--accent);
     margin-right: 8px; flex-shrink: 0;
   }
-  .dia-resum { font-size: 0.78rem; color: var(--text-dim); padding: 0 1rem 0.85rem; line-height: 1.6; }
-  .dia-resum .apat-etiq { color: var(--text-muted); margin-right: 7px; }
-  .dia-buit { color: var(--text-muted); }
   .dia-cos { padding: 0 0.75rem 0.6rem; }
 
-  /* La tira del dia plegat: una fila per àpat, rodones de 23 px.
+  /* Les rodones de 23 px del full de catorze caselles («Enviar als menús»).
      Rodona i no quadrada a posta: aquí la miniatura és un senyal per al cop
      d'ull, no una imatge per mirar. */
-  .dia-resum.tires { display: flex; flex-direction: column; gap: 8px; }
-  .resum-tira { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-  /* «Dinar» i «Sopar» ocupen el mateix, perquè les rodones de les dues files
-     comencin al mateix lloc */
-  .resum-tira .apat-etiq { margin-right: 1px; min-width: 38px; }
   .tira-mini {
     width: 23px; height: 23px; border-radius: 50%; flex-shrink: 0;
     object-fit: cover; background: var(--surface2);
     display: flex; align-items: center; justify-content: center; overflow: hidden;
   }
-  /* Es talla a 6 per àpat: amb més, la pastilla es fa alta i perds la setmana */
   .tira-mes { font-size: 0.68rem; color: var(--text-muted); margin-left: 2px; white-space: nowrap; }
 
   /* ── La setmana al mòbil: la graella de fotos (v210) ──
@@ -1709,7 +1697,8 @@
      el dia, que es continua obrint i plegant com abans.
      Proposta A del mockup Mockups/mockup-menus-setmana-mobil-2.html; la B
      (la mateixa graella dins la pastilla, el nom a sota) es guarda per si de cas.
-     A l'ordinador no canvia res. Decisió de la Judy, 30-11-2026. */
+     Decisió de la Judy, 30-11-2026. L'ordinador té la seva, amb aquestes
+     mateixes caselles: la taula de la setmana (v212), més avall. */
   .dia-graella { margin-bottom: 1rem; }
   .dia-graella-cap {
     display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -2142,18 +2131,70 @@
   }
 
   /* ── Menús a l'ordinador: la setmana a l'esquerra, el dia obert a la dreta ──
-     Els dies es queden sempre plegats (330 px) i el que toques s'il·lumina;
-     a la dreta hi va la fitxa d'àpat sencera, dinar i sopar, amb les mateixes
-     targetes i els − / + de racions. L'«Obrir» deixa de fer falta: el dia obert
-     i la fitxa d'àpat es fonen en una sola pantalla. Al mòbil no canvia res.
-     Decisió de la Judy, 17-09-2026 (proposta D del segon mockup). */
+     El dia que toques s'il·lumina i a la dreta hi va la fitxa d'àpat sencera,
+     dinar i sopar, amb les mateixes targetes i els − / + de racions. L'«Obrir»
+     deixa de fer falta: el dia obert i la fitxa d'àpat es fonen en una sola
+     pantalla (17-09-2026, proposta D del segon mockup).
+     Des de la v212, la setmana ocupa 2/3 i el dia obert 1/3, i la setmana és
+     una taula: els dies a l'esquerra, i el dinar i el sopar amb les caselles de
+     foto del mòbil, més grans. Decisió de la Judy, 20-12-2026 (proposta 2 de
+     Mockups/mockup-menus-ordinador-3.html). Al mòbil no canvia res. */
   #menus-dia-obert { display: none; }
   @media (min-width: 900px) {
     #plan-menus { max-width: 1200px; margin: 0 auto; }
-    .menus-cos { display: grid; grid-template-columns: 330px 1fr; gap: 1.5rem; align-items: start; }
-    #menus-dia-obert { display: block; }
-    /* La fletxa del dia il·luminat apunta cap a la dreta, on és el dia */
-    #menus-dies .dia-card.obert .dia-head i { color: var(--accent); }
+    .menus-cos { display: grid; grid-template-columns: minmax(0, 2fr) minmax(320px, 1fr); gap: 1.5rem; align-items: start; margin-top: 1rem; }
+    /* El dia obert acompanya mentre es baixa per la setmana: si no, en tocar
+       diumenge s'obriria a dalt de tot, fora de la vista. Si no hi cap, té el
+       seu propi desplaçament. Els 140 px són l'espai de sota de .panell: amb
+       menys, en una setmana curta el títol del dia fugiria per dalt. */
+    #menus-dia-obert {
+      --dalt: 1rem;
+      display: block; position: sticky; top: var(--dalt);
+      max-height: calc(100vh - 140px - var(--dalt)); overflow-y: auto;
+      border-radius: 14px; scrollbar-width: thin; scrollbar-color: #2c5566 transparent;
+    }
+    /* En mode visita hi ha la franja enganxada a dalt: el dia va a sota */
+    .franja-visita ~ #panell-planificacio #menus-dia-obert { --dalt: 4rem; }
+
+    /* La taula: una fila per dia, i «Dinar» i «Sopar» un sol cop a dalt */
+    .taula-cap, .taula-dia { display: grid; grid-template-columns: 92px minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+    .taula-cap { padding: 0 7.5px 0.4rem; text-align: center; }
+    .taula-dia {
+      border: 1.5px solid transparent; border-radius: 16px; padding: 6px; margin-bottom: 2px;
+      cursor: pointer; transition: background 0.15s, border-color 0.15s;
+    }
+    .taula-dia:hover { background: rgba(29,59,70,0.45); }
+    .taula-dia.obert { background: #1d3b46; border-color: rgba(245,247,73,0.25); }
+    .taula-data {
+      display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
+      background: none; border: none; border-radius: 10px; padding: 0 0 0 8px; cursor: pointer;
+      font-family: 'Poppins', sans-serif; text-align: left;
+    }
+    .taula-data:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+    .taula-num { font-family: 'Syne', sans-serif; font-size: 1.7rem; line-height: 1.1; color: var(--text); }
+    .taula-data .dia-nom { font-size: 0.8rem; }
+    .taula-dia.buida .taula-num { font-size: 1.2rem; color: var(--text-muted); }
+    .taula-dia.buida .dia-nom { color: var(--text-muted); }
+    .taula-dia.obert .taula-num, .taula-dia.obert .dia-nom { color: var(--accent); }
+    .taula-dia.obert .dia-nom { font-weight: 500; }
+    .taula-dia .dia-graella-buit { grid-column: 2 / -1; }
+    .taula-dia .casella { height: 112px; }
+    .taula-dia .casella.buida { width: 100%; }
+    .taula-dia .casella.buida:hover { border-color: #8fd4a8; color: #8fd4a8; }
+    /* Aquí hi ha prou lloc perquè cada foto porti el nom del seu plat */
+    .casella-tros { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+    .casella.n3 > .casella-tros:first-child { grid-row: span 2; }
+    .casella-tros > .casella-peca { position: absolute; inset: 0; }
+    .casella-tros > .casella-peca.mini-lletra { font-size: 2rem; padding-bottom: 12px; }
+    .casella-tros > .casella-nom { padding: 24px 10px 7px; font-size: 0.78rem; }
+    .casella.n3 > .casella-tros:not(:first-child) > .casella-peca.mini-lletra { font-size: 1.2rem; }
+    .casella.n3 > .casella-tros:not(:first-child) > .casella-nom { padding: 16px 8px 4px; font-size: 0.7rem; }
+
+    /* La columna és estreta: el nom fa dues línies abans de tallar-se */
+    .dia-obert-caixa .plat-card .plat-nom {
+      white-space: normal; line-height: 1.35;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+    }
     .dia-obert-caixa {
       background: #1d3b46; border: 1.5px solid rgba(245,247,73,0.25);
       border-radius: 14px; padding: 1.1rem 1.1rem 1rem;
@@ -10951,8 +10992,9 @@ function nomDePlat(p) {
 function receptaEsborrada(p) { return !receptaDePlat(p); }
 
 // ── La cara visual d'un plat ──
-// La mateixa peça a les tres mides: la tira del dia plegat (23 px), la fila del
-// dia desplegat (36 px) i la targeta de la fitxa d'àpat (50 px). Si el plat té
+// La mateixa peça a totes les mides: la rodona del selector d'àpat (23 px), la
+// fila del dia desplegat (36 px), la targeta de la fitxa d'àpat (50 px) i les
+// caselles de foto de la setmana (el mòbil i l'ordinador). Si el plat té
 // foto, la foto; si no, la inicial del nom sobre el color de la seva categoria.
 // Passa per aquí tothom: si un dia canvia el criteri, canvia en un sol lloc.
 function inicialPlat(nom) {
@@ -10991,21 +11033,8 @@ function minisTallades(plats, max) {
        + (resta > 0 ? `<span class="tira-mes">+${resta}</span>` : '');
 }
 
-// La tira d'un àpat al dia plegat, a l'ordinador (al mòbil, des de la v210, hi
-// ha la graella de fotos: casellaApat). Es talla a 6 i la resta es compta. Sis és el
-// que cap en una sola fila en un mòbil estret; si no hi cabessin, el `flex-wrap`
-// les baixaria i la pastilla creixeria, que és justament el que no volem.
-const MINIS_PER_APAT = 6;
-// A la casella del selector d'àpat n'hi caben menys: fa la meitat d'ampla que
-// una fila del dia plegat i, amb el «+» a la dreta, a la quarta ja no hi cabria.
+// Les que caben a una casella del selector d'àpat, amb el «+» a la dreta
 const MINIS_PER_CASELLA = 2;
-
-function tiraMinis(etiqueta, plats) {
-  return `<div class="resum-tira">
-      <span class="apat-etiq">${etiqueta}</span>
-      ${minisTallades(plats, MINIS_PER_APAT)}
-    </div>`;
-}
 
 // ── La setmana al mòbil: la graella de fotos (v210) ──
 // La capçalera del dia amb la data: «Dilluns 30». El punt d'avui, com sempre.
@@ -11043,6 +11072,55 @@ function casellaApat(dia, apat, plats) {
       ${peces}${etiq}${mes}
       <span class="casella-nom${fora ? ' esborrada' : ''}">${escHTML(nomDePlat(primer))}</span>
     </button>`;
+}
+
+// ── La setmana a l'ordinador: la taula (v212) ──
+// La casella d'un àpat, germana de casellaApat: també fins a tres fotos i el
+// «+N» de les que no s'hi veuen, però cada foto porta el nom del seu plat. No
+// és un botó: tocar-la obre el dia a la dreta, com tota la fila. La buida sí que
+// ho és: obre el dia i va directa a «Afegir plat».
+function casellaTaula(dia, apat, plats) {
+  if (!plats.length) {
+    const etiqueta = apat === 'dinar' ? 'Dinar' : 'Sopar';
+    return `<button class="casella buida" aria-label="${etiqueta} de ${dia}: afegir plat"
+                    onclick="event.stopPropagation(); obrirDia('${dia}'); obrirCercadorPlat('${dia}','${apat}')">
+        <i class="ti ti-plus" aria-hidden="true"></i>
+      </button>`;
+  }
+  const trossos = plats.slice(0, 3).map(p => `<div class="casella-tros">
+        ${miniPlat(p, 'casella-peca')}
+        <span class="casella-nom${receptaEsborrada(p) ? ' esborrada' : ''}">${escHTML(nomDePlat(p))}</span>
+      </div>`).join('');
+  const mes = plats.length > 3 ? `<span class="casella-mes">+${plats.length - 3}</span>` : '';
+  return `<div class="casella n${Math.min(plats.length, 3)}">${trossos}${mes}</div>`;
+}
+function capTaula() {
+  return `<div class="taula-cap" aria-hidden="true">
+      <span></span><span class="apat-titol">Dinar</span><span class="apat-titol">Sopar</span>
+    </div>`;
+}
+// Un dia: tota la fila l'obre a la dreta. La data és un botó perquè també s'hi
+// pugui arribar amb el teclat; el seu clic puja fins a la fila.
+function filaTaula(dia, nomDia, dinar, sopar) {
+  const buit  = !dinar.length && !sopar.length;
+  const obert = diaObert === dia;
+  const data  = sumarDies(setmanaActual, DIES_SETMANA.indexOf(dia));
+  const cos   = buit
+    ? `<button class="dia-graella-buit">
+         <span>Sense plats</span>
+         <span><i class="ti ti-plus" aria-hidden="true"></i> Afegir</span>
+       </button>`
+    : casellaTaula(dia, 'dinar', dinar) + casellaTaula(dia, 'sopar', sopar);
+  return `<div class="taula-dia${buit ? ' buida' : ''}${obert ? ' obert' : ''}" id="dia-${dia}" onclick="obrirDia('${dia}')">
+      <button class="taula-data" aria-pressed="${obert}">
+        <span class="taula-num">${data.getDate()}</span>
+        <span class="dia-nom-fila">
+          ${esAvui(dia) ? '<span class="avui-punt" aria-hidden="true"></span>' : ''}
+          <span class="dia-nom">${nomDia}</span>
+        </span>
+      </button>
+      ${cos}
+    </div>`;
 }
 
 // Avui només es marca si la setmana que estàs mirant és aquesta: si no, el punt
@@ -11117,7 +11195,7 @@ function pintarSetmana() {
   if (esOrdinador() && !diaObert) diaObert = diaObertPerDefecte();
 
   const cont = document.getElementById('menus-dies');
-  if (cont) cont.innerHTML = DIES_SETMANA.map(pintarDia).join('');
+  if (cont) cont.innerHTML = (esOrdinador() ? capTaula() : '') + DIES_SETMANA.map(pintarDia).join('');
   pintarDiaObert();
 
   const sub = document.getElementById('subtitol-planificacio');
@@ -11136,33 +11214,8 @@ function pintarDia(dia) {
   const sopar  = platsDe(dia, 'sopar');
   const buit   = !dinar.length && !sopar.length;
 
-  // El nom del dia, amb el punt d'avui al davant si toca
-  const capsalera = `<span class="dia-nom-fila">
-      ${esAvui(dia) ? '<span class="avui-punt" aria-hidden="true"></span>' : ''}
-      <span class="dia-nom">${nomDia}</span>
-    </span>`;
-
-  // A l'ordinador el dia no es desplega aquí: s'obre a la dreta. La pastilla
-  // es queda plegada, s'il·lumina si és la que hi ha oberta, i la fletxa
-  // apunta cap on és el dia.
-  if (esOrdinador()) {
-    const obert = diaObert === dia;
-    const resum = buit
-      ? '<div class="dia-resum"><span class="dia-buit">Sense plats</span></div>'
-      : `<div class="dia-resum tires">${
-          [['Dinar', dinar], ['Sopar', sopar]]
-            .filter(([, plats]) => plats.length)
-            .map(([etiqueta, plats]) => tiraMinis(etiqueta, plats))
-            .join('')
-        }</div>`;
-    return `<div class="dia-card${buit ? ' buida' : ''}${obert ? ' obert' : ''}" id="dia-${dia}">
-      <div class="dia-head" onclick="obrirDia('${dia}')">
-        ${capsalera}
-        <i class="ti ti-chevron-right" aria-hidden="true"></i>
-      </div>
-      ${resum}
-    </div>`;
-  }
+  // A l'ordinador el dia no es desplega aquí: la fila s'il·lumina i s'obre a la dreta
+  if (esOrdinador()) return filaTaula(dia, nomDia, dinar, sopar);
 
   // Al mòbil, la capçalera porta també la data i quants plats hi ha (v210)
   const capMobil = capsaleraMobil(dia, nomDia);
@@ -11282,6 +11335,12 @@ function pintarDiaObert() {
     ${bloc('dinar')}
     ${bloc('sopar')}
   </div>`;
+
+  // Un altre dia comença per dalt; si és el mateix (racions, reordenar…), no es mou
+  if (cont.dataset.dia !== isoData(data)) {
+    cont.dataset.dia = isoData(data);
+    cont.scrollTop = 0;
+  }
 }
 
 // ── La fitxa d'àpat ──
